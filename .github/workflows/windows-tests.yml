@@ -1,0 +1,16 @@
+name: Windows migration tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run local migration tests
+        shell: powershell
+        run: .\tests\smoke.ps1

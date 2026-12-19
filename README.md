@@ -1,27 +1,28 @@
-# Robocopy.bat
+# Robocopy.bat 2.0
 
-Ferramenta interativa para transferência massiva de arquivos e backup de perfis Windows, utilizando o Robocopy nativo.
+Migração interativa de arquivos Windows. Execute o BAT com dois cliques; utiliza Robocopy e Windows PowerShell nativos.
 
-## Como usar
+## Procedimento seguro
 
-1. Baixe `Robocopy.bat` e execute com dois cliques.
-2. Informe a pasta de origem e a pasta de destino (local ou SMB).
-3. Confirme com `S`.
-4. Confira o resumo e o relatório ao terminar.
+1. Use uma conta autorizada com senha forte. Prefira permissões mínimas necessárias; para perfis de terceiros, use uma conta administrativa autorizada e execute como administrador quando necessário.
+2. No destino, conceda acesso somente à conta escolhida, tanto no compartilhamento quanto no NTFS. Mantenha compartilhamento protegido por senha, firewall e assinatura SMB ativos. Prefira SMB 3 com criptografia para dados sensíveis e rede dedicada.
+3. Autentique previamente no mesmo contexto de execução, por exemplo: `net use \\PCDESTINO\Nova /user:PCDESTINO\Administrador *`. O asterisco solicita a senha sem gravá-la no comando. Prefira nome do computador confiável; IP em rede isolada pode ser necessário.
+4. Informe origem e destino absolutos, confirme com S e confira o relatório. O script verifica acesso de escrita criando e removendo um arquivo temporário.
+5. Confira os dados antes de apagar a origem. Encerre a conexão específica com `net use \\PCDESTINO\Nova /delete`, remova compartilhamentos temporários e restaure permissões e IP.
+6. Se excepcionalmente o compartilhamento protegido por senha tiver sido desativado, reative-o imediatamente ao terminar ou cancelar. Restaure também quaisquer políticas SMB e firewall alteradas. Não recomendamos acesso convidado nem desativação dessas proteções.
 
-Exemplo: origem `C:\Users\Usuario`, destino `\\192.168.1.2\Nova\Usuario`.
+## Recursos e limites
 
-## Recursos
+32 threads, /E /Z /R:2 /W:2 /XJ /COPY:DAT /DCOPY:DAT, exclusão de $RECYCLE.BIN, ETA por arquivo, logs em %LOCALAPPDATA%\RobocopyLogs. Sem /MIR ou exclusão de extras. Arquivos modificados podem ser sobrescritos. Código >= 8 indica falhas; códigos inferiores podem indicar divergências. Proteja os logs.
 
-- 32 threads, cópia reiniciável, duas novas tentativas com intervalo de dois segundos.
-- Inclui arquivos ocultos e AppData; ignora junctions e `$RECYCLE.BIN`.
-- Preserva dados, atributos e datas; ignora arquivos iguais e atualiza arquivos modificados.
-- Não utiliza `/MIR` nem apaga arquivos extras do destino.
-- Exibe ETA por arquivo e salva relatórios em `%LOCALAPPDATA%\RobocopyLogs`.
-- Código de retorno igual ou superior a 8 indica falhas de cópia.
+Validação de caminhos iguais ou sobrepostos por nome e pontos de reanálise nos ancestrais acessíveis. Não detecta todos os aliases de rede, unidades mapeadas ou mudanças concorrentes. Não use destinos que apontem para a origem por outro nome. Administrador não garante acesso a arquivos bloqueados, EFS ou todas as ACLs. Não há restauração completa de perfil nem percentual global. O script não altera políticas de segurança automaticamente.
 
-## Cuidados
+## Testes
 
-O compartilhamento SMB deve estar acessível e autenticado previamente. Use permissões adequadas. Arquivos bloqueados ou corrompidos podem falhar. Não use um destino dentro da origem. A cópia do perfil não garante a recuperação de credenciais nem substitui uma migração completa do Windows. Confira os dados antes de apagar a origem. Não há porcentagem global de progresso.
+A aba Actions registra testes automatizados em Windows quando o workflow estiver disponível e executado. Crossover físico, autenticação entre PCs, arquivos corrompidos e interrupção real exigem validação manual. Não considere testes aprovados sem resultado verde.
 
-A versão BAT ainda não foi testada em Windows real.
+## Referências
+
+- https://learn.microsoft.com/pt-br/windows-server/administration/windows-commands/robocopy
+- https://learn.microsoft.com/windows-server/storage/file-server/smb-signing
+- https://learn.microsoft.com/troubleshoot/windows-server/networking/guest-access-in-smb2-is-disabled-by-default
